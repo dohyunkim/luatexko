@@ -1,11 +1,16 @@
-202x-xx-xx	Dohyun Kim <nomosnomos at gmail com>
+202x-xx-xx	Dohyun Kim <nomosnomos at gmail com> Soojin Nam <jsunam at gmail com>
 
 	Version 6.0
 
-	* luatexko.lua:
+	* luatexko.{lua,sty}:
+	- new font option `ReduceHangulSide` for smaller sidebearing values of
+	modern Hangul glyphs
 	- assign character classes to ASCII punctuations in Hangul vertical
 	writing mode; it is assumed that these characters are processed by
 	the `fwid` OpenType GSUB feature.
+
+	* Makefile:
+	- add `clean` and `distclean` targets
 
 2026-10-29	Dohyun Kim <nomosnomos at gmail com>
 

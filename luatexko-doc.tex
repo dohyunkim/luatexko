@@ -61,6 +61,7 @@
   InterLatinCJK=.125em,
   CompressPunctuations,
   Expansion, Protrusion=latin,
+  ReduceHangulSide,
 ]
 \setsanshangulfont{Noto Sans CJK KR}[
   Scale=0.98,
@@ -72,6 +73,7 @@
   InterLatinCJK=.125em,
   CompressPunctuations,
   Expansion, Protrusion=latin,
+  ReduceHangulSide,
 ]
 \setmonofont{Inconsolatazi4}[
   Scale=0.98,
@@ -172,7 +174,7 @@
 \def\texlive{\hologo{TeXLive}\unskip}
 \def\kotex{\actualtag{koTeX, phoneme=[ˌkeɪˈəʊtɛx]}{\logoko\kern-.1ex .\kern-.1667em \TeX}}
 \def\hemph#1{\textsf{\bfseries #1}}
-\def\meta#1{\actualtag{<#1>}{$\langle$\textit{#1}$\rangle$\nobreak\inhibitglue}}
+\def\meta#1{\actualtag{<#1>}{$\langle$\textrm{\textit{#1}}$\rangle$\nobreak\inhibitglue}}
 \makeatletter
 \def\fakespaceoff#1{\csname tag_spacechar_off:\endcsname#1\csname tag_spacechar_on:\endcsname}
 \def\hparen#1{\begingroup\fontsize{.9\dimexpr\f@size pt\relax}\z@\selectfont
@@ -418,7 +420,7 @@ fontspec의 글꼴 옵션 외에 \luatexko가 따로 제공하는 것들이 있�
     아래는 $-0.04$em 만큼 한글 자간을 지시한다.
     \plaintexoption{|interhangul=|\meta{dimen}}
 \begin{verbatim}
-    [InterHangul=-0.04em]
+  InterHangul=-0.04em
 \end{verbatim}
 
 \item[InterLatinCJK] %\pkgkwd*{InterLatinCJK}%
@@ -427,7 +429,7 @@ fontspec의 글꼴 옵션 외에 \luatexko가 따로 제공하는 것들이 있�
     이 옵션을 주면 줄바꿈이 가능해진다.
   \plaintexoption{|interlatincjk=|\meta{dimen}}
 \begin{verbatim}
-    [InterLatinCJK=0.25em]
+  InterLatinCJK=0.25em
 \end{verbatim}
 
 \item[InterCharacter] %\pkgkwd*{InterCharacter}%
@@ -436,14 +438,25 @@ fontspec의 글꼴 옵션 외에 \luatexko가 따로 제공하는 것들이 있�
   오작동을 하지 않는다. 전술한 자간 옵션들보다 후순위로 동작한다.
   \plaintexoption{|intercharacter=|\meta{dimen}}
 \begin{verbatim}
-    [InterCharacter=.125em]
+  InterCharacter=.125em
 \end{verbatim}
+
+\item[ReduceHangulSide]
+  가로쓰기 모드에서 한글 음절 영역 글자들의 좌우여백\hparen{사이드베어링}을
+  주어진 비율만큼 축소한다.
+  \plaintexoption{|reducehangulside=|\ttfamily\{\meta{number},\meta{number}\}}
+\begin{verbatim}
+  ReduceHangulSide={50,40}
+\end{verbatim}
+앞 숫자는 ㅓ, ㅕ, ㅚ, ㅝ, ㅟ, ㅢ, ㅣ 모음이 든 글자에 적용되는 백분율을,
+뒷 숫자는 ㅐ, ㅒ, ㅔ, ㅖ, ㅙ, ㅞ 모음이 든 글자에 적용되는 백분율을 뜻한다.
+기본값은 |{30,20}|.
 
 \item[InterCharStretch] %\pkgkwd*{InterCharStretch}%
   CJK 글자간 가변공백\hparen{글루}의 stretch\hparen{늘이기} 값을 지시한다.
   \plaintexoption{|intercharstretch=|\meta{dimen}}
 \begin{verbatim}
-    [InterCharStretch=0.5pt]
+  InterCharStretch=0.5pt
 \end{verbatim}
 
 \item[InterCharPenalty] %\pkgkwd*{InterCharPenalty}%
@@ -454,7 +467,7 @@ fontspec의 글꼴 옵션 외에 \luatexko가 따로 제공하는 것들이 있�
   옵션값을 |0|으로 주면 이러한 차이가 사라져 글자간 개행이 더 빈번하게 일어난다.
   \plaintexoption{|intercharpenalty=|\meta{number}}
 \begin{verbatim}
-    [InterCharPenalty=0]
+  InterCharPenalty=0
 \end{verbatim}
 
 \item[CharRaise] %\pkgkwd*{CharRaise}%
@@ -463,7 +476,7 @@ fontspec의 글꼴 옵션 외에 \luatexko가 따로 제공하는 것들이 있�
   이로써 주변에 식자되는 다른 글꼴과 조화를 이루게 한다.
   \plaintexoption{|charraise=|\meta{dimen}}
 \begin{verbatim}
-    [CharRaise=2pt]
+  CharRaise=2pt
 \end{verbatim}
   세로쓰기에서는 모든 글자들을 지정한 값만큼 오른쪽으로 이동시킨다.%
   \footnote{세로쓰기에서는 이 옵션값을 고정길이\hparen{가령 |pt| 단위}로 주어야
@@ -931,6 +944,8 @@ ulem 패키지가 \luatexko와 궁합이 맞지 않아\hparen{줄바꿈에 문�
 \section*{주요 변경 이력}
 
 \begin{itemize}\linespread{1.1}\small
+  \item[v6.0] ------
+  \item \hyperref[sec:fontoption]{글꼴 옵션 |ReduceHangulSide| 추가}
   \item[v5.5] ------
   \item \hyperref[sec:fontoption]{글꼴 옵션 |InterCharPenalty| 추가}
   \item[v5.0] ------

@@ -252,6 +252,17 @@ local fontoptions = {
     return option_in_font(fid, "vertical") or false
   end),
 
+  reducehangulside = memo_per_font(function(fid)
+    local val = option_in_font(fid, "reducehangulside")
+    if val then
+      local t = val:explode",+"
+      t[1] = -(tonumber(t[1]) or 30) / 100
+      t[2] = -(tonumber(t[2]) or 20) / 100
+      return t
+    end
+    return false
+  end),
+
   en_size = memo_per_font(function(fid)
     return (get_font_param(fid, "quad") or 655360)/2
   end, 327680),
@@ -2638,6 +2649,76 @@ local function process_fake_slant_font (fontdata, fsl)
   end
 end
 
+local hangul_sidebearing
+do
+  local adj_vowels = {
+    [0x1165] = 1, -- ㅓ
+    [0x1167] = 1, -- ㅕ
+    [0x116C] = 1, -- ㅚ
+    [0x116F] = 1, -- ㅝ
+    [0x1171] = 1, -- ㅟ
+    [0x1174] = 1, -- ㅢ
+    [0x1175] = 1, -- ㅣ
+    --
+    [0x1162] = 2, -- ㅐ
+    [0x1164] = 2, -- ㅒ
+    [0x1166] = 2, -- ㅔ
+    [0x1168] = 2, -- ㅖ
+    [0x116B] = 2, -- ㅙ
+    [0x1170] = 2, -- ㅞ
+  }
+
+  function hangul_sidebearing (head)
+    local curr = head
+    while curr do
+      if curr.id == glyphid then
+        local c, f = curr.char, curr.font
+        if c >= 0xAC00 and c <= 0xD7A3 and not fontoptions.is_vertical[f] then
+          local p = getprev(curr)
+          if p and p.id == kernid and p.subtype == 0 and has_attribute(p, charhead) then
+            -- avoid multiple run
+          else
+            local side = fontoptions.reducehangulside[f]
+            if side then
+              local Vtype  = adj_vowels[ (c - 0xAC00) % 588 // 28 + 0x1161 ]
+              if Vtype then
+                side = side[Vtype]
+
+                local ft, factor, bbox = get_font_data(f)
+                if ft.hb then
+                  factor = ft.hb.scale
+                  bbox = get_hb_char_bbox(ft, ft.characters[c].index)
+                else
+                  factor = ft.parameters.factor
+                  bbox = ft.shared.rawdata.descriptions[c].boundingbox
+                end
+
+                local kl = nodenew"kern"
+                kl.kern = side * bbox[1] * factor
+                set_attribute(kl, charhead, 1)
+                head = insert_before(head, curr, kl)
+
+                local n = getnext(curr)
+                if n and n.id == kernid and n.subtype == 3 and fontoptions.slantvalue[f] then
+                  -- skip italic correction
+                else
+                  local kr = nodenew"kern"
+                  kr.kern = side * (curr.width - bbox[3]*factor)
+                  head, curr = insert_after(head, curr, kr)
+                end
+              end
+            end
+          end
+        end
+      elseif curr.id == mathid then
+        curr = end_of_math(curr)
+      end
+      curr = getnext(curr)
+    end
+    return head
+  end
+end
+
 -- AC00 11A8, AC00 11F0 ...
 -- these should not happen in KS-observing documents
 -- but HarfBuzz supports these sequences anyway.
@@ -2795,6 +2876,20 @@ otfregister {
     plug = function(fontdata, _, value)
       process_fake_slant_font(fontdata, value)
       activate_process("post_shaping_filter", process_fake_slant_corr, "slant")
+    end,
+  },
+}
+
+otfregister {
+  name = "reducehangulside",
+  description = "reduce hangul sidebearings",
+  default = false,
+  manipulators = {
+    node = function(fontdata, _, value)
+      activate_process("post_shaping_filter", hangul_sidebearing, "reducehangulside")
+    end,
+    plug = function(fontdata, _, value)
+      activate_process("post_shaping_filter", hangul_sidebearing, "reducehangulside")
     end,
   },
 }
