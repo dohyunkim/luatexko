@@ -174,7 +174,7 @@
 \def\texlive{\hologo{TeXLive}\unskip}
 \def\kotex{\actualtag{koTeX, phoneme=[ˌkeɪˈəʊtɛx]}{\logoko\kern-.1ex .\kern-.1667em \TeX}}
 \def\hemph#1{\textsf{\bfseries #1}}
-\def\meta#1{\actualtag{<#1>}{$\langle$\textrm{\textit{#1}}$\rangle$\nobreak\inhibitglue}}
+\def\meta#1{\actualtag{<#1>}{$\langle$\textit{#1}$\rangle$\nobreak\inhibitglue}}
 \makeatletter
 \def\fakespaceoff#1{\csname tag_spacechar_off:\endcsname#1\csname tag_spacechar_on:\endcsname}
 \def\hparen#1{\begingroup\fontsize{.9\dimexpr\f@size pt\relax}\z@\selectfont
@@ -412,52 +412,57 @@ fontspec의 글꼴 옵션 외에 \luatexko가 따로 제공하는 것들이 있�
 \begin{description}
     \topsep=6pt plus 1pt minus 1pt
     \parskip=1pt plus 1pt minus 1pt
-\def\plaintexoption#1{\par\setbox0\vbox to 0pt{\vskip-2ex\vss
-    \hfill\small\textcolor{gray}{\hologo{plainTeX}\unskip:}\,#1}\par
-  \AddToHookNext{para/begin}{\vadjust{\box0}}}
+    \def\example{\par\medskip\quad}
+    \def\midexample{\unskip\hfill\begingroup\small\textcolor{gray}{\hologo{plainTeX}\unskip:\,}}
+    \def\endexample{\endgroup\par\medskip}
 \item[InterHangul] %\pkgkwd*{InterHangul}%
-    {\addhangulfontfeature{InterHangul=.5ex}한글 글자 사이의 자간}.
-    아래는 $-0.04$em 만큼 한글 자간을 지시한다.
-    \plaintexoption{|interhangul=|\meta{dimen}}
-\begin{verbatim}
-  InterHangul=-0.04em
-\end{verbatim}
+  {\addhangulfontfeature{InterHangul=.5ex}한글 글자 사이의 자간}.
+  아래는 $-0.04$em 만큼 한글 자간을 지시한다.
+    \example
+    |InterHangul=-0.04em|
+    \midexample
+    |interhangul=|\meta{dimen}
+    \endexample
 
 \item[InterLatinCJK] %\pkgkwd*{InterLatinCJK}%
   한글^^b7한자와 Latin문자 사이의 자간을 설정한다.
-    한글^^b7한자 다음에 라틴 문자가 오는 경우 원래 줄바꿈이 되지 않지만
-    이 옵션을 주면 줄바꿈이 가능해진다.
-  \plaintexoption{|interlatincjk=|\meta{dimen}}
-\begin{verbatim}
-  InterLatinCJK=0.25em
-\end{verbatim}
+  한글^^b7한자 다음에 라틴 문자가 오는 경우 원래 줄바꿈이 되지 않지만
+  이 옵션을 주면 줄바꿈이 가능해진다.
+    \example
+    |InterLatinCJK=0.25em|
+    \midexample
+    |interlatincjk=|\meta{dimen}
+    \endexample
 
 \item[InterCharacter] %\pkgkwd*{InterCharacter}%
   CJK 글자들 사이의 자간을 지시한다.
   fontspec의 |LetterSpace| 옵션과 기능이 유사하지만, 옛한글을 깨뜨리는 등의
   오작동을 하지 않는다. 전술한 자간 옵션들보다 후순위로 동작한다.
-  \plaintexoption{|intercharacter=|\meta{dimen}}
-\begin{verbatim}
-  InterCharacter=.125em
-\end{verbatim}
+    \example
+    |InterCharacter=.125em|
+    \midexample
+    |intercharacter=|\meta{dimen}
+    \endexample
 
 \item[ReduceHangulSide]
   가로쓰기 모드에서 한글 음절 영역 글자들의 좌우여백\hparen{사이드베어링}을
   주어진 비율만큼 축소한다.
-  \plaintexoption{|reducehangulside=|\ttfamily\{\meta{number},\meta{number}\}}
-\begin{verbatim}
-  ReduceHangulSide={50,40}
-\end{verbatim}
+    \example
+    |ReduceHangulSide={50,40}|
+    \midexample
+    |reducehangulside={|\meta{number}|,|\meta{number}|}|
+    \endexample
 앞 숫자는 ㅓ, ㅕ, ㅚ, ㅝ, ㅟ, ㅢ, ㅣ 모음이 든 글자에 적용되는 백분율을,
 뒷 숫자는 ㅐ, ㅒ, ㅔ, ㅖ, ㅙ, ㅞ 모음이 든 글자에 적용되는 백분율을 뜻한다.
 기본값은 |{30,20}|.
 
 \item[InterCharStretch] %\pkgkwd*{InterCharStretch}%
   CJK 글자간 가변공백\hparen{글루}의 stretch\hparen{늘이기} 값을 지시한다.
-  \plaintexoption{|intercharstretch=|\meta{dimen}}
-\begin{verbatim}
-  InterCharStretch=0.5pt
-\end{verbatim}
+    \example
+    |InterCharStretch=0.5pt|
+    \midexample
+    |intercharstretch=|\meta{dimen}
+    \endexample
 
 \item[InterCharPenalty] %\pkgkwd*{InterCharPenalty}%
   CJK 글자간 가변공백\hparen{글루} 직전에 삽입되는 penalty의 값을 지시한다.
@@ -465,19 +470,21 @@ fontspec의 글꼴 옵션 외에 \luatexko가 따로 제공하는 것들이 있�
   양수값은 글자간 개행을 억제하고 음수값은 글자간 개행을 권장한다.
   기본값은 |50|으로, 글자간 개행을 조금 억제하여 단어간 개행을 조금 선호하는 결과를 낳는다.
   옵션값을 |0|으로 주면 이러한 차이가 사라져 글자간 개행이 더 빈번하게 일어난다.
-  \plaintexoption{|intercharpenalty=|\meta{number}}
-\begin{verbatim}
-  InterCharPenalty=0
-\end{verbatim}
+    \example
+    |InterCharPenalty=0|
+    \midexample
+    |intercharpenalty=|\meta{number}
+    \endexample
 
 \item[CharRaise] %\pkgkwd*{CharRaise}%
   글자의 세로 위치를
   {\addhangulfontfeature{CharRaise=.3em} 조절}할 수 있는 기능이다.
   이로써 주변에 식자되는 다른 글꼴과 조화를 이루게 한다.
-  \plaintexoption{|charraise=|\meta{dimen}}
-\begin{verbatim}
-  CharRaise=2pt
-\end{verbatim}
+    \example
+    |CharRaise=2pt|
+    \midexample
+    |charraise=|\meta{dimen}
+    \endexample
   세로쓰기에서는 모든 글자들을 지정한 값만큼 오른쪽으로 이동시킨다.%
   \footnote{세로쓰기에서는 이 옵션값을 고정길이\hparen{가령 |pt| 단위}로 주어야
     크기가 다른 폰트들 간에 중앙정렬이 유지된다. }
@@ -889,7 +896,7 @@ ulem 패키지가 \luatexko와 궁합이 맞지 않아\hparen{줄바꿈에 문�
 \end{verbatim}
 
 \begin{plaintex}
-  플레인텍에서는 \cs{mathhangulfont=UnBatang:mode=base}과 같이 설정한다.
+  플레인텍에서는 \cs{mathhangulfont=UnBatang:mode=base}와 같이 설정한다.
 
   또는 좀 더 그럴듯하게 하려면:
 \begin{verbatim}
