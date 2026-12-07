@@ -754,9 +754,50 @@ do
     [node.id"adjust"] = true,
     [node.id"mark"] = true,
   }
+  local punct_ignore = {
+    [kernid] = true,
+    [penaltyid] = true,
+    [whatsitid] = true,
+    [ins_id] = true,
+    [discid] = true,
+    [node.id"adjust"] = true,
+    [node.id"mark"] = true,
+  }
+  local function is_ascii_punct (c)
+    return c and c < 128 and string.char(c):match"%p" ~= nil
+  end
+  local function is_latin (c)
+    if c < 128 then return string.char(c):match"%w" ~= nil end
+    return c < 0x1100
+  end
+  -- does the text before an interword space end in a latin letter or digit
+  -- (possibly followed by ascii punctuations) or in a math node?
+  local function ends_latin (p)
+    while p and p.id == glyphid and is_ascii_punct(p.char) do
+      p = getprev(p)
+      while p and punct_ignore[p.id] do p = getprev(p) end
+    end
+    if not p then return false end
+    if p.id == mathid then return true end
+    return p.id == glyphid and p.lang ~= nohyphen and is_latin(p.char)
+  end
+  local function is_hangul_hanja (c)
+    return is_hangul_jamo(c) or is_hanja(c)
+  end
+  -- if a hangul or hanja glyph not yet processed follows, return its font,
+  -- which is the font current when the space was typed
+  local function hangul_follows (curr)
+    local n = getnext(curr)
+    return n and n.id == glyphid
+      and n.lang ~= nohyphen
+      and not has_attribute(n, unicodeattr)
+      and is_hangul_hanja(n.char)
+      and n.font
+  end
   function process_fonts (head)
     local curr, currfont, currlang, newfont = head, 0, nohyphen, 0
     local to_free = { }
+    local latinspace, latinsf -- latin <space> hangul/hanja
     while curr do
       local id = curr.id
       if id == glyphid then
@@ -815,19 +856,41 @@ do
           end
         end
         newfont = curr.font
+
+        -- the space between a latin word and a hangul or hanja character
+        -- gets the same width as the one after hangul or hanja
+        if latinspace then
+          if getprev(curr) == latinspace
+            and currfont ~= newfont
+            and is_hangul_hanja(curr.char)
+            and not fontoptions.monospaced[newfont] then
+
+            local newwd = fontoptions.hangulspaceskip[newfont]
+            if newwd then
+              setglue(latinspace,
+              latinsf < 2000 and newwd[1] or newwd[1]+newwd[4],
+              tex.sp(newwd[2] * (latinsf/1000)),
+              tex.sp(newwd[3] * (1000/latinsf)))
+            end
+          end
+          latinspace = nil
+        end
       elseif id == glueid
-        and currfont ~= 0
-        and currfont ~= newfont
         and currlang ~= nohyphen
-        and curr.subtype == 13 -- spaceskip
+        and curr.subtype == 13 then -- spaceskip
+
+        -- after hangul or hanja, the font of the previous glyph;
+        -- before hangul or hanja, that of the next glyph
+        local gluefont = currfont ~= newfont and currfont or hangul_follows(curr)
+
         -- fontloader's "node" mode sets space_stretch to zero
         -- when the font is a monospaced font (fontspec's \setmonofont
         -- command does the same thing), which we will bypass here
         -- for alignment of CJK and Latin glyphs in verbatim environment.
         -- See http://www.ktug.org/xe/index.php?document_srl=249772
-        and not fontoptions.monospaced[currfont] then
-
-        local params = getparameters(currfont)
+        local params = gluefont and gluefont ~= 0
+          and not fontoptions.monospaced[gluefont]
+          and getparameters(gluefont)
         local oldwd, oldst, oldsh, oldsto, oldsho = getglue(curr)
         if params and oldsto == 0 and oldsho == 0 then
           local p = getprev(curr)
@@ -846,12 +909,16 @@ do
             and oldst == tex.sp(params.space_stretch * (sf/1000))
             and oldsh == tex.sp(params.space_shrink * (1000/sf)) then
 
-            local newwd = fontoptions.hangulspaceskip[newfont]
-            if newwd then
-              setglue(curr,
-              sf < 2000 and newwd[1] or newwd[1]+newwd[4],
-              tex.sp(newwd[2] * (sf/1000)),
-              tex.sp(newwd[3] * (1000/sf)))
+            if currfont ~= newfont then -- after hangul or hanja
+              local newwd = fontoptions.hangulspaceskip[newfont]
+              if newwd then
+                setglue(curr,
+                sf < 2000 and newwd[1] or newwd[1]+newwd[4],
+                tex.sp(newwd[2] * (sf/1000)),
+                tex.sp(newwd[3] * (1000/sf)))
+              end
+            elseif ends_latin(p) then -- will be decided at the next glyph
+              latinspace, latinsf = curr, sf
             end
           end
         end
