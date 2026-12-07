@@ -784,15 +784,40 @@ do
   local function is_hangul_hanja (c)
     return is_hangul_jamo(c) or is_hanja(c)
   end
-  -- if a hangul or hanja glyph not yet processed follows, return its font,
-  -- which is the font current when the space was typed
-  local function hangul_follows (curr)
+  -- the font of the next glyph, if it is not yet processed
+  local function next_glyph_font (curr)
     local n = getnext(curr)
     return n and n.id == glyphid
       and n.lang ~= nohyphen
       and not has_attribute(n, unicodeattr)
-      and is_hangul_hanja(n.char)
       and n.font
+  end
+  -- an interword space, or the one that LaTeX's \textbf etc. have
+  -- re-inserted as a user skip after an italic correction (see \sw@slant)
+  local function is_interword_glue (curr)
+    local subtype = curr.subtype
+    if subtype == 13 then return true end -- spaceskip
+    if subtype == 0 then -- userskip
+      local p = getprev(curr)
+      if p and p.id == penaltyid then p = getprev(p) end
+      return p and p.id == kernid and p.subtype == 3 or false -- italic correction
+    end
+    return false
+  end
+  -- is the glue the interword space of the font f?
+  -- fontloader's "node" mode sets space_stretch to zero
+  -- when the font is a monospaced font (fontspec's \setmonofont
+  -- command does the same thing), which we will bypass here
+  -- for alignment of CJK and Latin glyphs in verbatim environment.
+  -- See http://www.ktug.org/xe/index.php?document_srl=249772
+  local function is_font_space (f, wd, st, sh, sf)
+    if not f or f == 0 or fontoptions.monospaced[f] then return false end
+    local params = getparameters(f)
+    return params
+      and wd == (sf < 2000 and params.space or params.space+params.extra_space)
+      and st == tex.sp(params.space_stretch * (sf/1000))
+      and sh == tex.sp(params.space_shrink * (1000/sf))
+      or false
   end
   function process_fonts (head)
     local curr, currfont, currlang, newfont = head, 0, nohyphen, 0
@@ -877,22 +902,14 @@ do
         end
       elseif id == glueid
         and currlang ~= nohyphen
-        and curr.subtype == 13 then -- spaceskip
+        and is_interword_glue(curr) then
 
-        -- after hangul or hanja, the font of the previous glyph;
-        -- before hangul or hanja, that of the next glyph
-        local gluefont = currfont ~= newfont and currfont or hangul_follows(curr)
-
-        -- fontloader's "node" mode sets space_stretch to zero
-        -- when the font is a monospaced font (fontspec's \setmonofont
-        -- command does the same thing), which we will bypass here
-        -- for alignment of CJK and Latin glyphs in verbatim environment.
-        -- See http://www.ktug.org/xe/index.php?document_srl=249772
-        local params = gluefont and gluefont ~= 0
-          and not fontoptions.monospaced[gluefont]
-          and getparameters(gluefont)
+        local nextfont = next_glyph_font(curr)
+        local afterhangul = currfont ~= newfont -- after hangul or hanja
+        local beforehangul = not afterhangul and nextfont
+          and is_hangul_hanja(getnext(curr).char)
         local oldwd, oldst, oldsh, oldsto, oldsho = getglue(curr)
-        if params and oldsto == 0 and oldsho == 0 then
+        if (afterhangul or beforehangul) and oldsto == 0 and oldsho == 0 then
           local p = getprev(curr)
           while p and sf_ignore[p.id] do p = getprev(p) end
           local sf = p and p.char and tex.getsfcode(p.char) or 1000
@@ -905,11 +922,12 @@ do
             if sf == 0 then sf = pf end
             if pf < 1000 then sf = 1000 end
           end
-          if oldwd == (sf < 2000 and params.space or params.space+params.extra_space)
-            and oldst == tex.sp(params.space_stretch * (sf/1000))
-            and oldsh == tex.sp(params.space_shrink * (1000/sf)) then
+          -- the space was typed in the font of either the previous glyph
+          -- or the next one, e.g. `{\bfseries 한글} 가'; we try both.
+          if is_font_space(currfont, oldwd, oldst, oldsh, sf)
+            or is_font_space(nextfont, oldwd, oldst, oldsh, sf) then
 
-            if currfont ~= newfont then -- after hangul or hanja
+            if afterhangul then
               local newwd = fontoptions.hangulspaceskip[newfont]
               if newwd then
                 setglue(curr,
