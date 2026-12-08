@@ -444,18 +444,6 @@ fontspec의 글꼴 옵션 외에 \luatexko가 따로 제공하는 것들이 있�
     |intercharacter=|\meta{dimen}
     \endexample
 
-\item[ReduceHangulSide]
-  가로쓰기 모드에서 한글 음절 영역 글자들의 좌우여백\hparen{사이드베어링}을
-  주어진 비율만큼 축소한다.
-    \example
-    |ReduceHangulSide={50,40}|
-    \midexample
-    |reducehangulside={|\meta{number}|,|\meta{number}|}|
-    \endexample
-앞 숫자는 ㅓ, ㅕ, ㅚ, ㅝ, ㅟ, ㅢ, ㅣ 모음이 든 글자에 적용되는 백분율을,
-뒷 숫자는 ㅐ, ㅒ, ㅔ, ㅖ, ㅙ, ㅞ 모음이 든 글자에 적용되는 백분율을 뜻한다.
-기본값은 |{30,20}|.
-
 \item[InterCharStretch] %\pkgkwd*{InterCharStretch}%
   CJK 글자간 가변공백\hparen{글루}의 stretch\hparen{늘이기} 값을 지시한다.
     \example
@@ -476,6 +464,18 @@ fontspec의 글꼴 옵션 외에 \luatexko가 따로 제공하는 것들이 있�
     |intercharpenalty=|\meta{number}
     \endexample
 
+\item[ReduceHangulSide]
+  가로쓰기 모드에서 한글 음절 영역 글자들의 좌우여백\hparen{사이드베어링}을
+  주어진 비율만큼 축소한다.
+    \example
+    |ReduceHangulSide={50,40}|
+    \midexample
+    |reducehangulside={|\meta{number}|,|\meta{number}|}|
+    \endexample
+앞 숫자는 ㅓ, ㅕ, ㅚ, ㅝ, ㅟ, ㅢ, ㅣ 모음이 든 글자에 적용되는 백분율을,
+뒷 숫자는 ㅐ, ㅒ, ㅔ, ㅖ, ㅙ, ㅞ 모음이 든 글자에 적용되는 백분율을 뜻한다.
+옵션만 주고 값을 주지 않으면 기본값 |{30,20}|이 적용된다.
+
 \item[CharRaise] %\pkgkwd*{CharRaise}%
   글자의 세로 위치를
   {\addhangulfontfeature{CharRaise=.3em} 조절}할 수 있는 기능이다.
@@ -492,10 +492,6 @@ fontspec의 글꼴 옵션 외에 \luatexko가 따로 제공하는 것들이 있�
 \def\plaintexoption#1#2{{\unskip\nobreak\hfil\penalty50\hskip2em
   \null\nobreak\hfil\raise#2\hbox{\small\textcolor{gray}{\hologo{plainTeX}\unskip:}\,#1}%
   \parfillskip=0pt \finalhyphendemerits=0 \par}}
-\item[RemoveClassicSpaces] %\pkgkwd*{RemoveClassicSpaces}%
-  고문헌 조판시에 CJK 글자들 사이의 공백을 없애준다.
-  \plaintexoption{|+removeclassicspaces|}{2pt}
-
 \item[CompressPunctuations] %\pkgkwd*{CompressPunctuations}%
   CJK 구두점\hparen{낫표 따위}의 글자폭을 반각으로 만든다.
   버전 2.0부터는 사용자가 지시하지 않는 한 글자폭을 자동으로 줄여주지 않는다.
@@ -509,6 +505,10 @@ fontspec의 글꼴 옵션 외에 \luatexko가 따로 제공하는 것들이 있�
   |CompressPunctuations|는 \hparen{설령 명시되었더라도} 아무 작용도 하지 않는다.%
   \footnote{그러나 HarfBuzz 모드 세로쓰기에서는 |vhal| 대신 |CompressPunctuations|가 사용된다.}
   \plaintexoption{|+compresspunctuations|}{2pt}
+
+\item[RemoveClassicSpaces] %\pkgkwd*{RemoveClassicSpaces}%
+  고문헌 조판시에 CJK 글자들 사이의 공백을 없애준다.
+  \plaintexoption{|+removeclassicspaces|}{2pt}
 
 \item[Protrusion] %\pkgkwd*{Protrusion}%
   특정 글자가 행 끝에 왔을 때 판면 바깥으로 끌어내는
