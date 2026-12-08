@@ -769,7 +769,6 @@ do
   end
   -- is the glue the interword space of the font f?
   local function is_font_space (f, wd, st, sh, sf)
-    if not f or f == 0 then return false end
     local params = getparameters(f)
     if not params then return false end
     local f_st = tex.sp(params.space_stretch * (sf/1000))
@@ -805,8 +804,9 @@ do
   -- next one, e.g. `{\bfseries 한글} 다' or `abc \textbf{한글}'; we try both.
   -- if the glue is the interword space of one of them, return the space
   -- factor with which it is so; 1000 is tried too, as for control space.
-  local function get_space_sf (glue, sf, f1, f2)
+  local function get_space_sf (glue, f1, f2)
     local wd, st, sh = getglue(glue)
+    local sf = get_sf_code(glue)
     for _, s in ipairs{ sf, 1000 } do
       for _, f in ipairs{ f1 or 0, f2 or 0 } do
         -- fontloader's "node" mode sets space_stretch to zero
@@ -834,7 +834,7 @@ do
   function process_fonts (head)
     local curr, currfont, currlang, newfont = head, 0, nohyphen, 0
     local to_free = { }
-    local latinspace, latinsf, latinfont -- latin <space> hangul/hanja
+    local latinspace, latinfont -- latin <space> hangul/hanja
     while curr do
       local id = curr.id
       if id == glyphid then
@@ -898,7 +898,7 @@ do
         -- gets the same width as the one after hangul or hanja
         if latinspace then
           if currfont ~= newfont and currlang ~= nohyphen then
-            local sf = get_space_sf(latinspace, latinsf, currfont, latinfont)
+            local sf = get_space_sf(latinspace, currfont, latinfont)
             if sf then
               set_space_skip(latinspace, sf, newfont)
             end
@@ -907,13 +907,12 @@ do
         end
       elseif id == glueid and luatexko.hangul_space_skip and is_interword_glue(curr) then
         latinspace = nil
-        local oldwd, oldst, oldsh, oldsto, oldsho = getglue(curr)
+        local _, _, _, oldsto, oldsho = getglue(curr)
         if oldsto == 0 and oldsho == 0 then
-          local sf = get_sf_code(curr)
           if currfont == newfont then -- after non-CJK: decide later
-            latinspace, latinsf, latinfont = curr, sf, currfont
+            latinspace, latinfont = curr, currfont
           elseif currlang ~= nohyphen then -- after CJK
-            sf = get_space_sf(curr, sf, currfont, next_glyph_font(curr))
+            local sf = get_space_sf(curr, currfont, next_glyph_font(curr))
             if sf then
               set_space_skip(curr, sf, newfont)
             end
