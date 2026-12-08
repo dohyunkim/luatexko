@@ -794,6 +794,34 @@ do
     end
     return sf
   end
+  -- the font of the next glyph, if it is not yet processed
+  local function next_glyph_font (curr)
+    local n = getnext(curr)
+    return n and n.id == glyphid
+      and not has_attribute(n, unicodeattr)
+      and n.font
+  end
+  -- the space was typed in the font of either the previous glyph or the
+  -- next one, e.g. `{\bfseries 한글} 다' or `abc \textbf{한글}'; we try both.
+  -- if the glue is the interword space of one of them, return the space
+  -- factor with which it is so; 1000 is tried too, as for control space.
+  local function get_space_sf (glue, sf, f1, f2)
+    local wd, st, sh = getglue(glue)
+    for _, s in ipairs{ sf, 1000 } do
+      for _, f in ipairs{ f1 or 0, f2 or 0 } do
+        -- fontloader's "node" mode sets space_stretch to zero
+        -- when the font is a monospaced font (fontspec's \setmonofont
+        -- command does the same thing), which we will bypass here
+        -- for alignment of CJK and Latin glyphs in verbatim environment.
+        -- See http://www.ktug.org/xe/index.php?document_srl=249772
+        if f ~= 0 and not fontoptions.monospaced[f]
+          and is_font_space(f, wd, st, sh, s) then
+          return s
+        end
+      end
+    end
+    return false
+  end
   local function set_space_skip (curr, sf, newfont)
     local newwd = fontoptions.hangulspaceskip[newfont]
     if newwd then
@@ -806,7 +834,7 @@ do
   function process_fonts (head)
     local curr, currfont, currlang, newfont = head, 0, nohyphen, 0
     local to_free = { }
-    local latinspace, latinsf -- latin <space> hangul/hanja
+    local latinspace, latinsf, latinfont -- latin <space> hangul/hanja
     while curr do
       local id = curr.id
       if id == glyphid then
@@ -869,18 +897,8 @@ do
         -- the space between a latin word and a hangul or hanja character
         -- gets the same width as the one after hangul or hanja
         if latinspace then
-          if currfont ~= newfont
-            and currlang ~= nohyphen
-            -- fontloader's "node" mode sets space_stretch to zero
-            -- when the font is a monospaced font (fontspec's \setmonofont
-            -- command does the same thing), which we will bypass here
-            -- for alignment of CJK and Latin glyphs in verbatim environment.
-            -- See http://www.ktug.org/xe/index.php?document_srl=249772
-            and not fontoptions.monospaced[currfont] then
-
-            local oldwd, oldst, oldsh = getglue(latinspace)
-            local sf = is_font_space(currfont, oldwd, oldst, oldsh, latinsf) and latinsf
-                    or is_font_space(currfont, oldwd, oldst, oldsh, 1000) and 1000
+          if currfont ~= newfont and currlang ~= nohyphen then
+            local sf = get_space_sf(latinspace, latinsf, currfont, latinfont)
             if sf then
               set_space_skip(latinspace, sf, newfont)
             end
@@ -893,11 +911,12 @@ do
         if oldsto == 0 and oldsho == 0 then
           local sf = get_sf_code(curr)
           if currfont == newfont then -- after non-CJK: decide later
-            latinspace, latinsf = curr, sf
-          elseif currlang ~= nohyphen and not fontoptions.monospaced[currfont] -- after CJK
-            and is_font_space(currfont, oldwd, oldst, oldsh, sf) then
-
-            set_space_skip(curr, sf, newfont)
+            latinspace, latinsf, latinfont = curr, sf, currfont
+          elseif currlang ~= nohyphen then -- after CJK
+            sf = get_space_sf(curr, sf, currfont, next_glyph_font(curr))
+            if sf then
+              set_space_skip(curr, sf, newfont)
+            end
           end
         end
       elseif id == discid then
