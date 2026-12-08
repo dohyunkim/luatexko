@@ -744,6 +744,7 @@ end
 
 local process_fonts
 do
+  luatexko.hangul_space_skip = true
   local sf_ignore = {
     [kernid] = true,
     [penaltyid] = true,
@@ -754,9 +755,58 @@ do
     [node.id"adjust"] = true,
     [node.id"mark"] = true,
   }
+  -- an interword space, or the one that LaTeX's \textbf etc. have
+  -- re-inserted as a user skip after an italic correction (see \sw@slant)
+  local function is_interword_glue (curr)
+    local subtype = curr.subtype
+    if subtype == 13 then return true end -- spaceskip
+    if subtype == 0 then -- userskip
+      local p = getprev(curr)
+      if p and p.id == penaltyid then p = getprev(p) end
+      return p and p.id == kernid and p.subtype == 3 or false -- italic correction
+    end
+    return false
+  end
+  -- is the glue the interword space of the font f?
+  local function is_font_space (f, wd, st, sh, sf)
+    if not f or f == 0 then return false end
+    local params = getparameters(f)
+    if not params then return false end
+    local f_st = tex.sp(params.space_stretch * (sf/1000))
+    local f_sh = tex.sp(params.space_shrink * (1000/sf))
+    return wd == (sf < 2000 and params.space or params.space+params.extra_space)
+      and st >= f_st-1 and st <= f_st+1
+      and sh >= f_sh-1 and sh <= f_sh+1
+      or false
+  end
+  local function get_sf_code (curr)
+    local p = getprev(curr)
+    while p and sf_ignore[p.id] do p = getprev(p) end
+    local sf = p and p.char and tex.getsfcode(p.char) or 1000
+    if sf == 0 or sf > 1000 then
+      local p, pf = getprev(p), 0
+      while p and pf == 0 do
+        pf = p.char and tex.getsfcode(p.char) or 1000
+        p = getprev(p)
+      end
+      if sf == 0 then sf = pf end
+      if pf < 1000 then sf = 1000 end
+    end
+    return sf
+  end
+  local function set_space_skip (curr, sf, newfont)
+    local newwd = fontoptions.hangulspaceskip[newfont]
+    if newwd then
+      setglue(curr,
+        sf < 2000 and newwd[1] or newwd[1]+newwd[4],
+        tex.sp(newwd[2] * (sf/1000)),
+        tex.sp(newwd[3] * (1000/sf)))
+    end
+  end
   function process_fonts (head)
     local curr, currfont, currlang, newfont = head, 0, nohyphen, 0
     local to_free = { }
+    local latinspace, latinsf -- latin <space> hangul/hanja
     while curr do
       local id = curr.id
       if id == glyphid then
@@ -815,44 +865,39 @@ do
           end
         end
         newfont = curr.font
-      elseif id == glueid
-        and currfont ~= 0
-        and currfont ~= newfont
-        and currlang ~= nohyphen
-        and curr.subtype == 13 -- spaceskip
-        -- fontloader's "node" mode sets space_stretch to zero
-        -- when the font is a monospaced font (fontspec's \setmonofont
-        -- command does the same thing), which we will bypass here
-        -- for alignment of CJK and Latin glyphs in verbatim environment.
-        -- See http://www.ktug.org/xe/index.php?document_srl=249772
-        and not fontoptions.monospaced[currfont] then
 
-        local params = getparameters(currfont)
-        local oldwd, oldst, oldsh, oldsto, oldsho = getglue(curr)
-        if params and oldsto == 0 and oldsho == 0 then
-          local p = getprev(curr)
-          while p and sf_ignore[p.id] do p = getprev(p) end
-          local sf = p and p.char and tex.getsfcode(p.char) or 1000
-          if sf == 0 or sf > 1000 then
-            local p, pf = getprev(p), 0
-            while p and pf == 0 do
-              pf = p.char and tex.getsfcode(p.char) or 1000
-              p = getprev(p)
+        -- the space between a latin word and a hangul or hanja character
+        -- gets the same width as the one after hangul or hanja
+        if latinspace then
+          if currfont ~= newfont
+            and currlang ~= nohyphen
+            -- fontloader's "node" mode sets space_stretch to zero
+            -- when the font is a monospaced font (fontspec's \setmonofont
+            -- command does the same thing), which we will bypass here
+            -- for alignment of CJK and Latin glyphs in verbatim environment.
+            -- See http://www.ktug.org/xe/index.php?document_srl=249772
+            and not fontoptions.monospaced[currfont] then
+
+            local oldwd, oldst, oldsh = getglue(latinspace)
+            local sf = is_font_space(currfont, oldwd, oldst, oldsh, latinsf) and latinsf
+                    or is_font_space(currfont, oldwd, oldst, oldsh, 1000) and 1000
+            if sf then
+              set_space_skip(latinspace, sf, newfont)
             end
-            if sf == 0 then sf = pf end
-            if pf < 1000 then sf = 1000 end
           end
-          if oldwd == (sf < 2000 and params.space or params.space+params.extra_space)
-            and oldst == tex.sp(params.space_stretch * (sf/1000))
-            and oldsh == tex.sp(params.space_shrink * (1000/sf)) then
+          latinspace = nil
+        end
+      elseif id == glueid and luatexko.hangul_space_skip and is_interword_glue(curr) then
+        latinspace = nil
+        local oldwd, oldst, oldsh, oldsto, oldsho = getglue(curr)
+        if oldsto == 0 and oldsho == 0 then
+          local sf = get_sf_code(curr)
+          if currfont == newfont then -- after non-CJK: decide later
+            latinspace, latinsf = curr, sf
+          elseif currlang ~= nohyphen and not fontoptions.monospaced[currfont] -- after CJK
+            and is_font_space(currfont, oldwd, oldst, oldsh, sf) then
 
-            local newwd = fontoptions.hangulspaceskip[newfont]
-            if newwd then
-              setglue(curr,
-              sf < 2000 and newwd[1] or newwd[1]+newwd[4],
-              tex.sp(newwd[2] * (sf/1000)),
-              tex.sp(newwd[3] * (1000/sf)))
-            end
+            set_space_skip(curr, sf, newfont)
           end
         end
       elseif id == discid then
@@ -861,6 +906,7 @@ do
         process_fonts(curr.replace)
       elseif id == mathid then
         curr = end_of_math(curr)
+        latinspace = nil
       elseif id      == whatsitid  and
         curr.user_id == forcehf_id and
         curr.type    == 108 then -- lua_value
@@ -872,6 +918,9 @@ do
 
         noderemove(head, curr)
         to_free[#to_free+1] = curr
+
+      elseif not sf_ignore[id] then -- box, rule, etc: reset latinspace
+        latinspace = nil
       end
       curr = getnext(curr)
     end

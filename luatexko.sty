@@ -183,6 +183,10 @@
 \def\luatexkohangulpunctuations{\luatexkodoluacode{
   local t = luatexko.forcehangulchars
   for i in pairs(t) do t[i]=\ifcase\count@ false \else true \fi end }}
+\protected\def\hangulspaceskip{%
+  \afterassignment\luatexkohangulspaceskip\count@}
+\def\luatexkohangulspaceskip{\luatexkodoluacode{
+  luatexko.hangul_space_skip = \ifcase\count@ false\else true\fi }}
 % breakable before/after (affects entire paragraph and all after)
 \protected\def\registerbreakableafter#1{%
   \toks@{}\luatexkotoks@appendchars#1,*,\directlua{
