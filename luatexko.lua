@@ -796,6 +796,7 @@ do
   -- the font of the next glyph, if it is not yet processed
   local function next_glyph_font (curr)
     local n = getnext(curr)
+    while n and sf_ignore[n.id] do n = getnext(n) end -- \textbf{漢} \textcolor{red}{a}
     return n and n.id == glyphid
       and not has_attribute(n, unicodeattr)
       and n.font

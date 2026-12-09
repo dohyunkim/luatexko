@@ -3,6 +3,11 @@
 	Version 6.0
 
 	* luatexko.{lua,sty}:
+	- introduce `\hangulspaceskip=0` to allow users to turn off the
+	hangulspaceskip feature; `1` is the default value.
+	- hangulspaceskip feature adjusts inter-word spaces before as well as
+	after CJK characters. This can have slight impact on the width of
+	inter-word spaces.
 	- new font option `ReduceHangulSide` for smaller sidebearing values of
 	modern Hangul glyphs
 	- assign character classes to ASCII punctuations in Hangul vertical
