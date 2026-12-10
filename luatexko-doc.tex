@@ -60,7 +60,8 @@
   ItalicFont=Noto Sans CJK KR DemiLight,
   InterLatinCJK=.125em,
   CompressPunctuations,
-  Expansion, Protrusion=latin,
+%  Expansion,
+  Protrusion=latin,
   ReduceHangulSide,
 ]
 \setsanshangulfont{Noto Sans CJK KR}[
@@ -72,7 +73,8 @@
 %  ItalicFont=Noto Serif CJK KR Light,
   InterLatinCJK=.125em,
   CompressPunctuations,
-  Expansion, Protrusion=latin,
+%  Expansion,
+  Protrusion=latin,
 %  ReduceHangulSide,
 ]
 \setmonofont{Inconsolatazi4}[
@@ -523,15 +525,24 @@ fontspec의 글꼴 옵션 외에 \luatexko가 따로 제공하는 것들이 있�
   기능이다. \luatex은 기본으로 온점 반점 등을 완전 글자내밀기 한다.
   |Protrusion|은 |Protrusion=|\allowbreak|default|와 같은 뜻이다.
   자신만의 설정을 만들어 지정할 수 있다.%
-  \footnote{default 설정을 고치는 방법은 이를테면 다음과 같다%
+  \footnote{이를테면 default 설정을 고치는 방법은 다음과 같다%
     \hparen{또한 이 매뉴얼의 소스 앞부분을 참고하라}:\par
     \leftskip=3em\noindent
     \cs{directlua{ fonts.protrusions.setups.default[0x201C] = { 1, 0 } }} }
   \plaintexoption{|protrusion=default|}{6pt}
 
 \item[Expansion] %\pkgkwd*{Expansion}%
-  판면의 균일한 조판을 위해 글자들을 미세하게 늘이거나
+  판면의 균일한 조판을 위해 글자들의 너비를 미세하게 늘이거나
   줄이는 기능이다. |Expansion|은 |Expansion=|\allowbreak|default|와 같은 뜻이다.
+  자신만의 설정을 만들어 지정할 수 있다.%
+  \footnote{이를테면 default 설정을 고치는 방법은 다음과 같다.
+    글자들의 너비를 2\%까지 늘이고 2\%까지 줄일 수 있는데 0.5\% 단위로 시도해보라는 말이다%
+    \hparen{사실 이 값들은 기본값이다}:\par
+    \leftskip=3em\ttfamily\setbox0\hbox{\cs{directlua}}\noindent
+    \copy0    \{| fonts.expansions.setups.default.stretch = 2 |\par\vskip-2pt\noindent
+    \kern\wd0 \ | fonts.expansions.setups.default.shrink = 2 | \par\vskip-2pt\noindent
+    \kern\wd0 \ | fonts.expansions.setups.default.step = 0.5 |\}
+  }
   \plaintexoption{|expansion=default|}{0pt}
 
 \end{description}
