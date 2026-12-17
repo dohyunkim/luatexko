@@ -123,37 +123,27 @@
 \AssignSocketPlug{build/column/outputbox}{space-floats-footnotes}
 
 \catcode`|=13 \protected\def|{\verb|\let\\=\textbackslash\let\{\textbraceleft\let\}\textbraceright} %|
-%\protected\def\cs#1{\texttt{\textbackslash\detokenize{#1}}}
+\protected\def\cs#1{\startcode\texttt{\textbackslash\detokenize{#1}}\stopcode}
 \protected\def\pkgkwd#1#{\leavevmode
   \ifx\relax#1\relax \expandafter\luatexkopkgkwd
   \else              \expandafter\luatexkopkgkwdX \fi}
-%\def\luatexkopkgkwd#1{\texttt{\string#1}\luatexkopkgkwdX{#1}}
+\def\luatexkopkgkwd#1{\startcode\texttt{\string#1}\stopcode \luatexkopkgkwdX{#1}}
 \def\luatexkopkgkwdX#1{\marginpar{%
   \hfuzz\maxdimen \texttt{\footnotesize \string#1}}}
 %\def\logoko{\textsf{k}\kern-.0625em\textit{o}} % too slow
 \ExplSyntaxOn
-\cs_new_protected_nopar:Npn \cs #1
+\cs_new_nopar:Npn \startcode
 {
   \mbox{} % let the previous space stay there
   \tag_mc_end_push:
   \tag_struct_begin:n{tag=Code}
   \tag_mc_begin:n{}
-  \texttt{\textbackslash\detokenize{#1}}
-  \tag_mc_end:
-  \tag_struct_end:
-  \tag_mc_begin_pop:n{}
 }
-\cs_new_nopar:Npn \luatexkopkgkwd #1
+\cs_new_nopar:Npn \stopcode
 {
-  \mbox{}
-  \tag_mc_end_push:
-  \tag_struct_begin:n{tag=Code}
-  \tag_mc_begin:n{}
-  \texttt{\string#1}
   \tag_mc_end:
   \tag_struct_end:
   \tag_mc_begin_pop:n{}
-  \luatexkopkgkwdX{#1}
 }
 \cs_new_nopar:Npn \actualtag #1 #2
 {
@@ -212,7 +202,7 @@
   \par\medskip
   \AddToHookNext{para/begin}{\OmitIndent}%
 }
-\def\srcres#1{\leavevmode \texttt{\srcres@#1\stop}\quad ⇒\quad #1\par }
+\def\srcres#1{\startcode\texttt{\srcres@#1\stop}\stopcode \quad ⇒\quad #1\par }
 \def\srcres@#1#2#3\stop{%
   \if\noexpand#1\relax \string#1\{#2\}\ifx\empty#3\empty\else\{#3\}\fi
   \else \detokenize{#1#2#3}\fi
@@ -734,10 +724,12 @@ fontspec의 글꼴 옵션 외에 \luatexko가 따로 제공하는 것들이 있�
 
 \section{드러냄표}\label{sec:dotemph}
 
-\pkgkwd{\dotemph} 명령으로 \dotemph{드러냄표}%
-를 이용한 강조를 할 수 있다.  기본은 글자 위에 점을 찍는 형태이나
-다음과 같이 명령을 주어 개인적으로 선호하는 기호를 드러냄표로 쓸 수
-있다.
+\pkgkwd{\dotemph} 명령으로 드러냄표를 이용한 강조를 할 수 있다.
+\begin{sourceandresult}
+  \srcres{\dotemph{드러냄표}}
+\end{sourceandresult}
+기본은 글자 위에 점을 찍는 형태이나 다음과 같이 명령을 주어
+개인적으로 선호하는 기호를 드러냄표로 쓸 수 있다.
 
 \begin{itemize}
   \item |\def|\pkgkwd{\dotemphraise}|{0.4em }|:
@@ -797,8 +789,8 @@ ulem 패키지가 \luatexko와 궁합이 맞지 않아\hparen{줄바꿈에 문�
 
 \begin{sourceandresult}
   \setbox0\hbox{\ttfamily\string\dotuline\{밑줄을 점선으로 긋는다\}}\dimen0=\wd0
-  \def\srcres#1#2{\leavevmode \hbox to\dimen0
-    {\ttfamily\string#1\{#2\}\hss}\quad ⇒\quad #1{#2}\par}
+  \def\srcres#1#2{\startcode \hbox to\dimen0
+    {\ttfamily\string#1\{#2\}\hss}\stopcode \quad ⇒\quad #1{#2}\par}
   \srcres \uline{밑줄을 그을 수 있다}
   \srcres \uuline{밑줄을 두 줄 긋는다}
   \srcres \uwave{물결표로 밑줄을 삼는다}
@@ -866,7 +858,7 @@ ulem 패키지가 \luatexko와 궁합이 맞지 않아\hparen{줄바꿈에 문�
 \hemph{괄호 부분을 건너뛰고} 그 앞 글자에 매칭한다.
 |0|이 선언되면 원래 방식으로 돌아간다.
 \begin{sourceandresult}
-  \def\setjprn#1{\leavevmode\texttt{\string#1}#1\par}
+  \def\setjprn#1{\startcode\texttt{\string#1}\stopcode #1\par}
   \setjprn{\josaignoreparens=1}
   \srcres{홍길동(1992)\는}
   \srcres{홍길동(2001)\로}
