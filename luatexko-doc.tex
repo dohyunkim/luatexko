@@ -974,54 +974,73 @@ ulem 패키지가 \luatexko와 궁합이 맞지 않아\hparen{줄바꿈에 문�
 
 \section*{주요 변경 이력}
 
-\begin{itemize}\linespread{1.1}\small
-  \item[v6.0] ------
-  \item \hyperref[sec:hangulspaceskip]{\cs{hangulspaceskip} 명령 추가}
-  \item \hyperref[sec:fontoption]{글꼴 옵션 |ReduceHangulSide| 추가}
-  \item[v5.5] ------
-  \item \hyperref[sec:fontoption]{글꼴 옵션 |InterCharPenalty| 추가}
-  \item[v5.0] ------
-  \item \hyperref[sec:ruby]{\cs{xxruby} 명령 개선} \hparen{|lua-uni-algos| 패키지 설치 필요}
-  \item[v4.9] ------
-  \item \hyperref[sec:verttype]{HarfBuzz 폰트의 세로쓰기 지원} \hparen{권장하지는 않음}
-  \item[v4.0] ------
-  \item \LaTeX 의 Tagged PDF 기능 지원
-  \item[v3.2] ------
-  \item 한자 뒤에서도 자동조사 기능이 대체로 동작한다.
-    \hparen{|xetexko| 패키지 설치 필요}
-  \item \hyperref[sec:verttype]{|vertical| 및 |horizontal| 환경의 인자를 비워둘 수 있다}.
-  \item \hyperref[sec:verttype]{|verticaltypesetting|을 환경으로도 쓸 수 있다.
-    플레인텍에서는 \cs{beginverticaltypesetting} \cs{endverticaltypesetting}}.
-  \item \hyperref[sec:fontcmds]{플레인텍 명령
-    \cs{sethangulfont} \cs{sethanjafont} \cs{setfallbackfont} 추가}
-  \item[v3.0] ------
-  \item \hyperref[sec:fontoption]{세로쓰기에서 |CharRaise| 옵션은
-      이제 글자들의 \dotemph{추가적인} 이동 길이를 나타낸다.}
-  \item 기본 로드되는 고정폭 한글 폰트\hparen{UnDotum}의 폭을
-    Latin Modern Mono 폰트에 맞추어 조정
-  \item \hyperref[sec:fontswitch]{영문자가 고정폭 글꼴일 때
-    한글^^b7한자 다음에 공백 크기 조정을 하지 않음}
-  \item \cs{actualtext} 명령 제거
-  \item[v2.6] ------
-  \item \hyperref[sec:fontswitch]{\cs{hangulbyhangulfont} 및
-    \cs{hanjabyhanjafont}가 지역적 효력만 가짐}
-
-  \item[v2.5] ------
-  \item LuaHB\TeX\ 지원 \hparen{세로쓰기 제외}
-
-  \item[v2.2] ------
-  \item \hyperref[sec:fontoption]{글꼴옵션 |InterCharStretch| 제공}
-
-  \item[v2.0] ------
-  \item \hyperref[sec:mathhangul]{수식 한글 글꼴을 자동으로 잡아주지 않음}
-  \item \cs{actualtext} 명령 작동 않음. 대신, 옛한글 텍스트 추출 자동 지원%
-    \footnote{%
-      PDF 리더 어플리케이션이 ActualText 기능을 지원해야 가능하다.
-    어도비 리더는 확실히 가능할 것이다. }
-  \item \hyperref[sec:fontoption]{글꼴옵션 |CompressPunctuations|,
-    |RemoveClassicSpaces|, |InterCharacter| 추가}
-  \item \hyperref[sec:break]{\cs{registerbreakableafter},
-    \cs{registerbreakablebefore} 명령 추가}
-\end{itemize}
+\begin{description}\linespread{1.1}\small\raggedright
+  \item[v6.0]
+    \begin{itemize}
+      \item \hyperref[sec:hangulspaceskip]{\cs{hangulspaceskip} 명령 추가}
+      \item \hyperref[sec:fontoption]{글꼴 옵션 |ReduceHangulSide| 추가}
+    \end{itemize}
+  \item[v5.5]
+    \begin{itemize}
+      \item \hyperref[sec:fontoption]{글꼴 옵션 |InterCharPenalty| 추가}
+    \end{itemize}
+  \item[v5.0]
+    \begin{itemize}
+      \item \hyperref[sec:ruby]{\cs{xxruby} 명령 개선} \hparen{|lua-uni-algos| 패키지 설치 필요}
+    \end{itemize}
+  \item[v4.9]
+    \begin{itemize}
+      \item \hyperref[sec:verttype]{HarfBuzz 폰트의 세로쓰기 지원} \hparen{권장하지는 않음}
+    \end{itemize}
+  \item[v4.0]
+    \begin{itemize}
+      \item \LaTeX 의 Tagged PDF 기능 지원
+    \end{itemize}
+  \item[v3.2]
+    \begin{itemize}
+      \item 한자 뒤에서도 자동조사 기능이 대체로 동작한다.
+        \hparen{|xetexko| 패키지 설치 필요}
+      \item \hyperref[sec:verttype]{|vertical| 및 |horizontal| 환경의 인자를 비워둘 수 있다}.
+      \item \hyperref[sec:verttype]{|verticaltypesetting|을 환경으로도 쓸 수 있다.
+        플레인텍에서는 \cs{beginverticaltypesetting} \cs{endverticaltypesetting}}.
+      \item \hyperref[sec:fontcmds]{플레인텍 명령
+        \cs{sethangulfont} \cs{sethanjafont} \cs{setfallbackfont} 추가}
+    \end{itemize}
+  \item[v3.0]
+    \begin{itemize}
+      \item \hyperref[sec:fontoption]{세로쓰기에서 |CharRaise| 옵션은
+        이제 글자들의 \dotemph{추가적인} 이동 길이를 나타낸다.}
+      \item 기본 로드되는 고정폭 한글 폰트\hparen{UnDotum}의 폭을
+        Latin Modern Mono 폰트에 맞추어 조정
+      \item \hyperref[sec:fontswitch]{영문자가 고정폭 글꼴일 때
+        한글^^b7한자 다음에 공백 크기 조정을 하지 않음}
+      \item \cs{actualtext} 명령 제거
+    \end{itemize}
+  \item[v2.6]
+    \begin{itemize}
+      \item \hyperref[sec:fontswitch]{\cs{hangulbyhangulfont} 및
+        \cs{hanjabyhanjafont}가 지역적 효력만 가짐}
+    \end{itemize}
+  \item[v2.5]
+    \begin{itemize}
+      \item LuaHB\TeX\ 지원 \hparen{세로쓰기 제외}
+    \end{itemize}
+  \item[v2.2]
+    \begin{itemize}
+      \item \hyperref[sec:fontoption]{글꼴옵션 |InterCharStretch| 제공}
+    \end{itemize}
+  \item[v2.0]
+    \begin{itemize}
+      \item \hyperref[sec:mathhangul]{수식 한글 글꼴을 자동으로 잡아주지 않음}
+      \item \cs{actualtext} 명령 작동 않음. 대신, 옛한글 텍스트 추출 자동 지원%
+        \footnote{%
+        PDF 리더 어플리케이션이 ActualText 기능을 지원해야 가능하다.
+        어도비 리더는 확실히 가능할 것이다. }
+      \item \hyperref[sec:fontoption]{글꼴옵션 |CompressPunctuations|,
+        |RemoveClassicSpaces|, |InterCharacter| 추가}
+      \item \hyperref[sec:break]{\cs{registerbreakableafter},
+        \cs{registerbreakablebefore} 명령 추가}
+    \end{itemize}
+\end{description}
 
 \end{document}
