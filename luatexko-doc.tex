@@ -122,51 +122,62 @@
 \AddToHook{env/verbatim/begin}{\linespread{1.1}}
 \AssignSocketPlug{build/column/outputbox}{space-floats-footnotes}
 
-\catcode`|=13 \protected\def|{\verb|\let\\=\textbackslash} %|
-\protected\def\cs#1{\texttt{\textbackslash\detokenize{#1}}}
+\catcode`|=13 \protected\def|{\verb|\let\\=\textbackslash\let\{\textbraceleft\let\}\textbraceright} %|
+%\protected\def\cs#1{\texttt{\textbackslash\detokenize{#1}}}
 \protected\def\pkgkwd#1#{\leavevmode
   \ifx\relax#1\relax \expandafter\luatexkopkgkwd
   \else              \expandafter\luatexkopkgkwdX \fi}
-\def\luatexkopkgkwd#1{\texttt{\string#1}\luatexkopkgkwdX{#1}}
+%\def\luatexkopkgkwd#1{\texttt{\string#1}\luatexkopkgkwdX{#1}}
 \def\luatexkopkgkwdX#1{\marginpar{%
   \hfuzz\maxdimen \texttt{\footnotesize \string#1}}}
 %\def\logoko{\textsf{k}\kern-.0625em\textit{o}} % too slow
 \ExplSyntaxOn
+\cs_new_protected_nopar:Npn \cs #1
+{
+  \mbox{} % let the previous space stay there
+  \tag_mc_end_push:
+  \tag_struct_begin:n{tag=Code}
+  \tag_mc_begin:n{}
+  \texttt{\textbackslash\detokenize{#1}}
+  \tag_mc_end:
+  \tag_struct_end:
+  \tag_mc_begin_pop:n{}
+}
+\cs_new_nopar:Npn \luatexkopkgkwd #1
+{
+  \mbox{}
+  \tag_mc_end_push:
+  \tag_struct_begin:n{tag=Code}
+  \tag_mc_begin:n{}
+  \texttt{\string#1}
+  \tag_mc_end:
+  \tag_struct_end:
+  \tag_mc_begin_pop:n{}
+  \luatexkopkgkwdX{#1}
+}
 \cs_new_nopar:Npn \actualtag #1 #2
 {
   \leavevmode
-  \tag_if_active:TF
-  {
-    \tag_mc_end_push:
-    \tag_struct_begin:n{tag=Span, actualtext=#1}
-    \tag_mc_begin:n{}
-    \SuspendTagging{actualtag}
-    #2
-    \ResumeTagging{actualtag}
-    \tag_mc_end:
-    \tag_struct_end:
-    \tag_mc_begin_pop:n{}
-  }
-  {
-    #2
-  }
+  \tag_mc_end_push:
+  \tag_struct_begin:n{tag=Span, actualtext=#1}
+  \tag_mc_begin:n{}
+  \SuspendTagging{actualtag}
+  #2
+  \ResumeTagging{actualtag}
+  \tag_mc_end:
+  \tag_struct_end:
+  \tag_mc_begin_pop:n{}
 }
 \cs_new_nopar:Npn \artifacttag #1
 {
   \leavevmode
-  \tag_if_active:TF
-  {
-    \tag_mc_end_push:
-    \tag_mc_begin:n{artifact}
-    \SuspendTagging{artifacttag}
-    #1
-    \ResumeTagging{artifacttag}
-    \tag_mc_end:
-    \tag_mc_begin_pop:n{}
-  }
-  {
-    #1
-  }
+  \tag_mc_end_push:
+  \tag_mc_begin:n{artifact}
+  \SuspendTagging{artifacttag}
+  #1
+  \ResumeTagging{artifacttag}
+  \tag_mc_end:
+  \tag_mc_begin_pop:n{}
 }
 \ExplSyntaxOff
 \def\logoko{\actualtag{ko, phoneme=[ˌkeɪˈəʊ]}{\textsf{k}\kern-.04em $o$}}
@@ -207,7 +218,7 @@
   \else \detokenize{#1#2#3}\fi
 }
 \makeatother
-\def\ldots{|...|}
+\def\ldots{\texttt{...}}
 
 \hypersetup{pdfinfo={
   Title={A Brief Manual for LuaTeX-ko},
@@ -423,7 +434,7 @@ fontspec의 글꼴 옵션 외에 \luatexko가 따로 제공하는 것들이 있�
     \topsep=6pt plus 1pt minus 1pt
     \parskip=1pt plus 1pt minus 1pt
     \def\example{\par\medskip\quad}
-    \def\midexample{\unskip\hfill\begingroup\small\textcolor{gray}{\hologo{plainTeX}\unskip:\,}}
+    \def\midexample{\hfill\begingroup\small\textcolor{gray}{\hologo{plainTeX}\unskip:\,}}
     \def\endexample{\endgroup\par\medskip}
 \item[InterHangul] %\pkgkwd*{InterHangul}%
   {\addhangulfontfeature{InterHangul=.5ex}한글 글자 사이의 자간}.
@@ -538,10 +549,10 @@ fontspec의 글꼴 옵션 외에 \luatexko가 따로 제공하는 것들이 있�
   \footnote{이를테면 default 설정을 고치는 방법은 다음과 같다.
     글자들의 너비를 2\%까지 늘이고 2\%까지 줄일 수 있는데 0.5\% 단위로 시도해보라는 말이다%
     \hparen{사실 이 값들은 기본값이다}:\par
-    \leftskip=3em\ttfamily\setbox0\hbox{\cs{directlua}}\noindent
-    \copy0    \{| fonts.expansions.setups.default.stretch = 2 |\par\vskip-2pt\noindent
-    \kern\wd0 \ | fonts.expansions.setups.default.shrink = 2 | \par\vskip-2pt\noindent
-    \kern\wd0 \ | fonts.expansions.setups.default.step = 0.5 |\}
+    \leftskip=3em\noindent\ttfamily\setbox0\hbox{\cs{directlua}}%
+    \copy0    |\{ fonts.expansions.setups.default.stretch = 2 |\par\vskip-2pt\noindent
+    \kern\wd0 \ | fonts.expansions.setups.default.shrink = 2 |\par\vskip-2pt\noindent
+    \kern\wd0 \ | fonts.expansions.setups.default.step = 0.5 \}|
   }
   \plaintexoption{|expansion=default|}{0pt}
 
@@ -824,28 +835,22 @@ ulem 패키지가 \luatexko와 궁합이 맞지 않아\hparen{줄바꿈에 문�
 \end{verbatim}
 
 \ExplSyntaxOn
-\tag_if_active:T
+\tagpdfsetup
 {
-  \tagpdfsetup
-  {
-    role/new-attribute = {TextDeco-HalfYellowBg}{/O~/Layout~/BackgroundColor~[1.0~1.0~0.5]},
-  }
-  \NewTaggingSocketPlug{luatexko/markoverwith/begin}{yellowmarker}
-  {
-    \leavevmode
-    \tag_mc_end_push:
-    \tag_struct_begin:n{tag=Em, attribute=TextDeco-HalfYellowBg}
-    \tag_mc_begin:n{}
-  }
+  role/new-attribute = {TextDeco-HalfYellowBg}{/O~/Layout~/BackgroundColor~[1.0~1.0~0.5]},
+}
+\NewTaggingSocketPlug{luatexko/markoverwith/begin}{yellowmarker}
+{
+  \leavevmode
+  \tag_mc_end_push:
+  \tag_struct_begin:n{tag=Em, attribute=TextDeco-HalfYellowBg}
+  \tag_mc_begin:n{}
 }
 \cs_new_nopar:Npn \ymarker
 {
-  \tag_if_active:T
-  {
-    \begingroup
-    \AssignTaggingSocketPlug{luatexko/markoverwith/begin}{yellowmarker}
-    \AddToHookNext{cmd/luatexkomarkoverwith/after}{\endgroup}
-  }
+  \begingroup
+  \AssignTaggingSocketPlug{luatexko/markoverwith/begin}{yellowmarker}
+  \AddToHookNext{cmd/luatexkomarkoverwith/after}{\endgroup}
   \markoverwith{\hbox{{\color{yellow!50}\vrule~width~1pt~height~9pt~depth~2pt}}}
 }
 \ExplSyntaxOff
