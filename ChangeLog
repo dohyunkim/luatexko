@@ -4,9 +4,12 @@
 
 	* luatexko.lua:
 	- fix error upon `reducehangulside` with no value in plain TeX (#18)
+	- define \luatexkorotatebox and \luatexkounrotatebox with lua function
+	for InterLatinCJK to work
 
 	* luatexko.sty:
 	- avoid `^` character for compatibility with manmac.tex
+	- remove \luatexkorotatebox and \luatexkounrotatebox
 
 2026-12-10	Dohyun Kim <nomosnomos at gmail com> Soojin Nam <jsunam at gmail com>
 

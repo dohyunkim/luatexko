@@ -359,29 +359,6 @@
   \egroup
   \luatexkorotatebox\z@
   \box\z@ }
-\protected\def\luatexkorotatebox#1{%
-  \dimen@\dimexpr\ht#1+\dp#1\relax
-  \setbox#1\hbox to\dimen@\bgroup
-    \hfil
-    \vbox to\wd#1\bgroup
-      \wd#1\z@
-      \ifnum\outputmode > 0
-        \pdfextension save\relax
-        \pdfextension setmatrix{0 -1 1 0}\relax
-      \else
-        \special{pdf:btrans rotate -90}\relax
-      \fi
-      \box#1\relax
-      \kern-\dimen@
-      \ifnum\outputmode > 0
-        \pdfextension restore\relax
-      \else
-        \special{pdf:etrans}\relax
-      \fi
-      \vfil
-    \egroup
-  \egroup
-}
 % horizontal box inside vertical writing
 \def\luatexkohorizboxmoveright{0.5ex}
 \protected\def\horizontal#1{%
@@ -399,29 +376,6 @@
   \luatexkounrotatebox\z@
   \raise\luatexkohorizboxmoveright
   \box\z@ }
-\protected\def\luatexkounrotatebox#1{%
-  \dimen@\dimexpr\ht#1+\dp#1\relax
-  \setbox#1\hbox to\dimen@\bgroup
-    \lower.5\wd#1\vbox to\wd#1\bgroup
-      \vfil
-      \wd#1\z@
-      \ifnum\outputmode > 0
-        \pdfextension save\relax
-        \pdfextension setmatrix{0 1 -1 0}\relax
-      \else
-        \special{pdf:btrans rotate 90}\relax
-      \fi
-      \box#1\relax
-      \kern-\dimen@
-      \ifnum\outputmode > 0
-        \pdfextension restore\relax
-      \else
-        \special{pdf:etrans}\relax
-      \fi
-    \egroup
-    \hfil
-  \egroup
-}
 % hangul normalize
 \def\luatexhangulnormalize{%
   \directlua{require"luatexko-normalize"}%

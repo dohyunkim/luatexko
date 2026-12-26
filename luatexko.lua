@@ -3062,7 +3062,7 @@ otfregister {
 }
 
 -- reset hb.space and parameters.space :
--- with \spacekip and noto cjk fonts, harf mode yields different glue width from the node mode.
+-- with \spaceskip and noto cjk fonts, harf mode yields different glue width from the node mode.
 -- as harf mode checks if space x_advance matches hb.space, and, if not, adjusts the space glue.
 -- the fix below is to avoid this ajdustment.
 otfregister {
@@ -3155,73 +3155,172 @@ end
 
 -- xxruby
 
-local function get_unicode_graphemes (s)
-  local t = { }
-  local graphemes = require'lua-uni-graphemes'
-  for _, _, c in graphemes.graphemes(s) do
-    t[#t+1] = c
+do
+  local function get_unicode_graphemes (s)
+    local t = { }
+    local graphemes = require'lua-uni-graphemes'
+    for _, _, c in graphemes.graphemes(s) do
+      t[#t+1] = c
+    end
+    return t
   end
-  return t
+  local xxruby_index = luatexbase.new_luafunction"luatexko_xxruby_func"
+  lua.get_functions_table()[xxruby_index] = function ()
+    local base = token.scan_argument()
+    local ruby = token.scan_argument()
+    local base_t = get_unicode_graphemes(base)
+    local ruby_t = get_unicode_graphemes(ruby)
+    local t = { }
+    local function ruby_args_to_t (arg1, arg2)
+      for _,v in ipairs{ token.create"ruby",
+        token.new(0,1), arg1, token.new(0,2),
+        token.new(0,1), arg2, token.new(0,2), } do
+        t[#t+1] = v
+      end
+    end
+    if #base_t == #ruby_t then
+      for i=1, #base_t do
+        ruby_args_to_t(base_t[i], ruby_t[i])
+      end
+    else
+      warning"lengths of base/ruby characters should be identical.\nrevert to \\ruby."
+      ruby_args_to_t(base, ruby)
+    end
+    tex.sprint(-2, t)
+  end
+  token.set_lua("xxruby", xxruby_index, "global", "protected")
 end
-local xxruby_index = luatexbase.new_luafunction"luatexko_xxruby_func"
-lua.get_functions_table()[xxruby_index] = function ()
-  local base = token.scan_argument()
-  local ruby = token.scan_argument()
-  local base_t = get_unicode_graphemes(base)
-  local ruby_t = get_unicode_graphemes(ruby)
-  local t = { }
-  local function ruby_args_to_t (arg1, arg2)
-    for _,v in ipairs{ token.create"ruby",
-                       token.new(0,1), arg1, token.new(0,2),
-                       token.new(0,1), arg2, token.new(0,2), } do
-      t[#t+1] = v
+
+do
+  local inhibitglue_index = luatexbase.new_luafunction"luatexko_inhibitglue_func"
+  token.set_lua("inhibitglue", inhibitglue_index, "global", "protected")
+  lua.get_functions_table()[inhibitglue_index] = function ()
+    local icp, ics
+    for _, v in ipairs {
+      font.current(),
+      tex.attribute.luatexkohangulfontattr,
+      tex.attribute.luatexkohanjafontattr,
+      tex.attribute.luatexkofallbackfontattr,
+    }
+    do
+      icp = icp or fontoptions.intercharpenalty[v]
+      ics = ics or fontoptions.intercharstretch[v]
+      if icp and ics then break end
     end
-  end
-  if #base_t == #ruby_t then
-    for i=1, #base_t do
-      ruby_args_to_t(base_t[i], ruby_t[i])
+
+    if tex.lastnodetype ~= 13 then -- penalty node
+      icp = icp or 50
+      if icp ~= 0 then
+        local p = nodenew(penaltyid)
+        p.penalty = icp
+        set_attribute(p, inhibitglueattr, 1)
+        nodewrite(p)
+      end
     end
-  else
-    warning"lengths of base/ruby characters should be identical.\nrevert to \\ruby."
-    ruby_args_to_t(base, ruby)
+
+    ics = ics or stretch_f * fontoptions.en_size[font.current()]
+    local g = nodenew(glueid)
+    setglue(g, 0, ics, ics*0.6)
+    if iwspaceOffattributeid then
+      set_attribute(g, iwspaceOffattributeid, 1)
+    end
+    set_attribute(g, inhibitglueattr, 1)
+    nodewrite(g)
   end
-  tex.sprint(-2, t)
 end
-token.set_lua("xxruby", xxruby_index, "global", "protected")
 
-local inhibitglue_index = luatexbase.new_luafunction"luatexko_inhibitglue_func"
-token.set_lua("inhibitglue", inhibitglue_index, "global", "protected")
-lua.get_functions_table()[inhibitglue_index] = function ()
-  local icp, ics
-  for _, v in ipairs {
-    font.current(),
-    tex.attribute.luatexkohangulfontattr,
-    tex.attribute.luatexkohanjafontattr,
-    tex.attribute.luatexkofallbackfontattr,
-  }
-  do
-    icp = icp or fontoptions.intercharpenalty[v]
-    ics = ics or fontoptions.intercharstretch[v]
-    if icp and ics then break end
-  end
+do
+  local pdfmode = tex.outputmode > 0
+  local index = luatexbase.new_luafunction"luatexko_rotate_box"
+  token.set_lua("luatexkorotatebox", index, "global", "protected")
+  lua.get_functions_table()[index] = function()
+    local int = token.scan_int()
+    local box = nodecopy(tex.getbox(int))
+    local wd, hd = box.width, box.height+box.depth
+    box.width = 0
 
-  if tex.lastnodetype ~= 13 then -- penalty node
-    icp = icp or 50
-    if icp ~= 0 then
-      local p = nodenew(penaltyid)
-      p.penalty = icp
-      set_attribute(p, inhibitglueattr, 1)
-      nodewrite(p)
+    local hfil, vfil, kern
+    hfil = nodenew(glueid)
+    setglue(hfil, 0, 65536, 0, 2, 0)
+    vfil = nodecopy(hfil)
+    set_attribute(hfil, charhead, 0) -- for interlatincjk
+    set_attribute(vfil, chartail, 0) -- for interlatincjk
+    kern = nodenew(kernid) -- font kern for interlatincjk
+    kern.kern = -hd
+
+    local pdfsave, pdfmatrix, pdfrestore
+    if pdfmode then
+      pdfsave = nodenew(whatsitid, save_whatsit)
+      pdfmatrix = nodenew(whatsitid, matrix_whatsit)
+      pdfmatrix.data = "0 -1 1 0"
+      pdfrestore = nodenew(whatsitid, restore_whatsit)
+    else
+      pdfsave = node.new(whatsitid, "special")
+      pdfsave.data = "pdf:btrans rotate -90"
+      pdfrestore = nodecopy(pdfsave)
+      pdfrestore.data = "pdf:etrans"
     end
-  end
 
-  ics = ics or stretch_f * fontoptions.en_size[font.current()]
-  local g = nodenew(glueid)
-  setglue(g, 0, ics, ics*0.6)
-  if iwspaceOffattributeid then
-    set_attribute(g, iwspaceOffattributeid, 1)
+    local head, curr = pdfsave, pdfsave
+    if pdfmatrix then
+      head, curr = insert_after(head, curr, pdfmatrix)
+    end
+    head, curr = insert_after(head, curr, box)
+    head, curr = insert_after(head, curr, kern)
+    head, curr = insert_after(head, curr, pdfrestore)
+    head, curr = insert_after(head, curr, vfil)
+    box = node.vpack(head, wd, "exactly")
+
+    head = insert_after(hfil, hfil, box)
+    box = node.hpack(head, hd, "exactly")
+
+    tex.setbox(int, box)
   end
-  set_attribute(g, inhibitglueattr, 1)
-  nodewrite(g)
+  local index = luatexbase.new_luafunction"luatexko_unrotate_box"
+  token.set_lua("luatexkounrotatebox", index, "global", "protected")
+  lua.get_functions_table()[index] = function()
+    local int = token.scan_int()
+    local box = nodecopy(tex.getbox(int))
+    local wd, hd = box.width, box.height+box.depth
+    box.width = 0
+
+    local vfil, hfil, kern
+    vfil = nodenew(glueid)
+    setglue(vfil, 0, 65536, 0, 2, 0)
+    hfil = nodecopy(vfil)
+    set_attribute(vfil, charhead, 0) -- for interlatincjk
+    set_attribute(hfil, chartail, 0) -- for interlatincjk
+    kern = nodenew(kernid) -- font kern for interlatincjk
+    kern.kern = -hd
+
+    local pdfsave, pdfmatrix, pdfrestore
+    if pdfmode then
+      pdfsave = nodenew(whatsitid, save_whatsit)
+      pdfmatrix = nodenew(whatsitid, matrix_whatsit)
+      pdfmatrix.data = "0 1 -1 0"
+      pdfrestore = nodenew(whatsitid, restore_whatsit)
+    else
+      pdfsave = node.new(whatsitid, "special")
+      pdfsave.data = "pdf:btrans rotate 90"
+      pdfrestore = nodecopy(pdfsave)
+      pdfrestore.data = "pdf:etrans"
+    end
+
+    local head, curr = vfil, vfil
+    head, curr = insert_after(head, curr, pdfsave)
+    if pdfmatrix then
+      head, curr = insert_after(head, curr, pdfmatrix)
+    end
+    head, curr = insert_after(head, curr, box)
+    head, curr = insert_after(head, curr, kern)
+    head, curr = insert_after(head, curr, pdfrestore)
+    box = node.vpack(head, wd, "exactly")
+    box.shift = wd/2
+
+    head = insert_after(box, box, hfil)
+    box = node.hpack(head, hd, "exactly")
+
+    tex.setbox(int, box)
+  end
 end
 
