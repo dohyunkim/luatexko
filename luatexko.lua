@@ -3230,7 +3230,6 @@ do
 end
 
 do
-  local pdfmode = tex.outputmode > 0
   local index = luatexbase.new_luafunction"luatexko_rotate_box"
   token.set_lua("luatexkorotatebox", index, "global", "protected")
   lua.get_functions_table()[index] = function()
@@ -3249,7 +3248,7 @@ do
     kern.kern = -hd
 
     local pdfsave, pdfmatrix, pdfrestore
-    if pdfmode then
+    if tex.outputmode > 0 then
       pdfsave = nodenew(whatsitid, save_whatsit)
       pdfmatrix = nodenew(whatsitid, matrix_whatsit)
       pdfmatrix.data = "0 -1 1 0"
@@ -3294,7 +3293,7 @@ do
     kern.kern = -hd
 
     local pdfsave, pdfmatrix, pdfrestore
-    if pdfmode then
+    if tex.outputmode > 0 then
       pdfsave = nodenew(whatsitid, save_whatsit)
       pdfmatrix = nodenew(whatsitid, matrix_whatsit)
       pdfmatrix.data = "0 1 -1 0"
