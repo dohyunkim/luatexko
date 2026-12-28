@@ -6,6 +6,7 @@
 	- fix error upon `reducehangulside` with no value in plain TeX (#18)
 	- define \luatexkorotatebox and \luatexkounrotatebox with lua function
 	for InterLatinCJK to work
+	- support vertical writing with dvipdfmx backend in LaTeX format
 
 	* luatexko.sty:
 	- avoid `^` character for compatibility with manmac.tex

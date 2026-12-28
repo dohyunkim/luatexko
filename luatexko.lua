@@ -2375,7 +2375,8 @@ do
   function process_vertical_font (fontdata)
     local fullname = fontdata.fullname
 
-    if not fontdata.hb and fontdata.type == "virtual" then
+    local hb_or_dvi = fontdata.hb or tex.outputmode == 0
+    if not hb_or_dvi and fontdata.type == "virtual" then
       fontdata_warning("vitrual."..fullname,
       "Virtual font `%s' cannot be\nused for vertical writing.", fullname)
       return
@@ -2407,7 +2408,7 @@ do
     fontdata.vertcharraise = goffset
 
     local charraise
-    if fontdata.hb then
+    if hb_or_dvi then
       charraise = font_opt_dim(fontdata, "charraise") or 0
       fontdata.luatexko_charraise = charraise -- for luamplib
     end
@@ -2420,7 +2421,7 @@ do
       local tsb  = tsb_tab[gid] and tsb_tab[gid].tsb
       local hoff = tsb and (bbox[4] + tsb) * scale * squeeze or ascender
 
-      if fontdata.hb then
+      if hb_or_dvi then
         v.luatexko_voff = voff
         v.luatexko_hoff = hoff
       else
@@ -2446,7 +2447,7 @@ do
 
       local ht = bbox[3] * scale * extend + voff
       local dp = bbox[1] * scale * extend + voff
-      if fontdata.hb then
+      if hb_or_dvi then
         ht, dp = ht + charraise, dp + charraise
       end
       v.height = ht > 0 and  ht or 0
@@ -2528,6 +2529,7 @@ local process_vertical_diff
 do
   local iwspaceattributeid = luatexbase.attributes.g__tag_interwordspace_attr
   function process_vertical_diff (head)
+    local dvimode = tex.outputmode == 0
     local curr = head
     while curr do
       if curr.id == glyphid
@@ -2538,21 +2540,36 @@ do
         local chardata = char_in_font(curr.font, curr.char)
         local diff = chardata and chardata.luatexko_diff or 0
 
-        if chardata and fontoptions.is_harf[curr.font] then -- harf-mode
-          local charraise = fontoptions.charraise[curr.font] or 0
-          local yofforig  = curr.yoffset - charraise
-          diff = diff + curr.width - yofforig
-          curr.yoffset = yofforig - (chardata.luatexko_hoff or 0)
-          curr.xoffset = curr.xoffset + (chardata.luatexko_voff or 0) + charraise
-          local save = nodenew(whatsitid, save_whatsit)
-          local matrix = nodenew(whatsitid, matrix_whatsit)
-          matrix.data = "0 1 -1 0"
-          local restore = nodenew(whatsitid, restore_whatsit)
-          save.attr, matrix.attr, restore.attr = curr.attr, curr.attr, curr.attr
+        if chardata and (fontoptions.is_harf[curr.font] or dvimode) then -- harf or dvi mode
+          if dvimode then
+            curr.xoffset, curr.yoffset = curr.yoffset, curr.xoffset
+          else
+            local charraise = fontoptions.charraise[curr.font] or 0
+            curr.xoffset, curr.yoffset = curr.xoffset+charraise, curr.yoffset-charraise
+          end
+          diff = diff + curr.width - curr.yoffset
+          curr.yoffset = curr.yoffset - (chardata.luatexko_hoff or 0)
+          curr.xoffset = curr.xoffset + (chardata.luatexko_voff or 0)
+          local save, matrix, restore
+          if not dvimode then
+            save = nodenew(whatsitid, save_whatsit)
+            matrix = nodenew(whatsitid, matrix_whatsit)
+            matrix.data = "0 1 -1 0"
+            restore = nodenew(whatsitid, restore_whatsit)
+            save.attr, matrix.attr, restore.attr = curr.attr, curr.attr, curr.attr
+          else -- assumes dvipdfmx backend
+            save = nodenew(whatsitid, "special")
+            restore = nodecopy(save)
+            save.data = "pdf:btrans rotate 90"
+            restore.data = "pdf:etrans"
+            save.attr, restore.attr = curr.attr, curr.attr
+          end
           set_attribute(save, charhead, 1)
-          set_attribute(matrix, charhead, 2)
           head = insert_before(head, curr, save)
-          head = insert_before(head, curr, matrix)
+          if matrix then
+            set_attribute(matrix, charhead, 2)
+            head = insert_before(head, curr, matrix)
+          end
           if curr.height ~= 0 then
             local rule = nodenew(ruleid)
             rule.height, rule.depth, rule.width = curr.height, 0, 0
