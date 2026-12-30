@@ -143,13 +143,18 @@
   \catcode\count@ 12
   \ifnum\count@<"D7A3 \advance\count@\@ne \repeat
 \newcount\josaignoreparens
+\let\luatexkojosazwang\z@
+\protected\def\rieul{\glet\luatexkojosazwang\@ne}
+\protected\def\jung {\glet\luatexkojosazwang\tw@}
+\protected\def\jong {\glet\luatexkojosazwang\thr@@}
 \def\luatexkojosaactivate{%
   \ifx\luatexkojosaactive\relax
   \else
     \directlua{ luatexko.activate("autojosa") }%
-    \global\let\luatexkojosaactive\relax
+    \glet\luatexkojosaactive\relax
   \fi
-  \luatexkoautojosaattr\josaignoreparens }
+  \luatexkoautojosaattr\numexpr\josaignoreparens+10*\luatexkojosazwang\relax
+  \glet\luatexkojosazwang\z@ }
 \protected\def\은{\begingroup\luatexkojosaactivate 은\endgroup}
 \let\는\은
 \protected\def\을{\begingroup\luatexkojosaactivate 을\endgroup}
@@ -960,8 +965,12 @@
     \let\addhanjafontfeatures\@gobble
     \let\addfallbackfontfeature\@gobble
     \let\addfallbackfontfeatures\@gobble
+    \let\hangulspaceskip\count@
     \def\는{는}\def\은{은}\def\을{을}\def\를{를}\def\와{와}\def\과{과}%
     \def\가{가}\def\이{이}\def\라{라}\def\으{으}\def\로{로}%
+    \let\jung\empty
+    \let\jong\empty
+    \let\rieul\empty
     \def\hellipsis{...}}}
 \AddToHook{package/pxrubrica/after}{\let\ruby\jruby}
 % misc

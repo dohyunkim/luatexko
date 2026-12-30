@@ -79,14 +79,13 @@
 ]
 \setmonofont{Inconsolatazi4}[
   Scale=0.98,
-  CharRaise=0.125ex,
+  CharRaise=0.25ex,
   Color=191970, % Color=MidnightBlue,
 ]
 \setmonohangulfont{Noto Sans CJK KR}[
-  Scale=0.98,
+  Scale=0.96,
   UprightFont=* DemiLight,
   BoldFont=* Bold,
-  CharRaise=-.125ex,
   Color=191970, % Color=MidnightBlue,
 ]
 \setmathhangulfont{Noto Sans CJK KR}
@@ -147,7 +146,7 @@
 }
 \cs_new_nopar:Npn \actualtag #1 #2
 {
-  \leavevmode
+  \mbox{}
   \tag_mc_end_push:
   \tag_struct_begin:n{tag=Span, actualtext=#1}
   \tag_mc_begin:n{}
@@ -867,6 +866,14 @@ ulem 패키지가 \luatexko와 궁합이 맞지 않아\hparen{줄바꿈에 문�
   \srcres{홍길동(2001)\로}
 \end{sourceandresult}
 
+자동조사 기능이 원하는 결과를 주지 않는다면 \pkgkwd{\jong}, \pkgkwd{\jung},
+\pkgkwd{\rieul} 가운데 하나를 선언해 둘 수 있다.
+\edef\TeX{\TeX\jong}%
+가령 |\edef\TeX{\TeX\jong}| 이후로는 |\TeX\은|\,\이
+``\TeX\은''\으로 나타난다.
+이들 세 명령은 다음에 만나는 조사명령 하나에만 영향을 준다.
+또한 \cs{josaignoreparens}보다 우선해서 효력이 있다.
+
 \section{루아 모듈의 제거 및 복원}\label{sec:luamodule}
 
 루아 코드 |luatexko.deactivateall()|은 이상 언급한 \luatexko 의 거의 모든
@@ -967,6 +974,10 @@ ulem 패키지가 \luatexko와 궁합이 맞지 않아\hparen{줄바꿈에 문�
 \section*{주요 변경 이력}
 
 \begin{description}\linespread{1.1}\small\raggedright
+  \item[v6.1]
+    \begin{itemize}
+      \item \hyperref[sec:autojosa]{\cs{jong}, \cs{jung}, \cs{rieul} 명령 추가}
+    \end{itemize}
   \item[v6.0]
     \begin{itemize}
       \item \hyperref[sec:hangulspaceskip]{\cs{hangulspaceskip} 명령 추가}

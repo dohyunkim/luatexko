@@ -1553,8 +1553,12 @@ do
     while curr do
       local id = curr.id
       if id == glyphid then
-        local autojosaattr = has_attribute(curr, autojosaattr)
-        if autojosaattr then
+        local josaattr = has_attribute(curr, autojosaattr)
+        if josaattr then
+          local josazwang = false
+          if josaattr > 9 then
+            josazwang, josaattr = josaattr//10, josaattr%10
+          end
           local cc = curr.char
           if cc == 0xC774 then
             local n = getnext(curr)
@@ -1565,7 +1569,7 @@ do
           end
           local t = josa_table[cc]
           if t then
-            cc = t[prevjosacode(getprev(curr), 0, autojosaattr > 0) or 3]
+            cc = t[josazwang or prevjosacode(getprev(curr), 0, josaattr > 0) or 3]
             if cc then
               curr.char = cc
             else

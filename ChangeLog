@@ -7,11 +7,13 @@
 	- define \luatexkorotatebox and \luatexkounrotatebox with lua function
 	for InterLatinCJK to work
 	- support vertical writing with dvipdfmx backend
+	- adjust `process_josa` function to detect \jong, \jung, and \rieul
 
 	* luatexko.sty:
 	- avoid `^` character for compatibility with manmac.tex
 	- remove \luatexkorotatebox and \luatexkounrotatebox
 	- support hangul fonts in `dviluatex` format
+	- introduce \jong, \jung, and \rieul commands to force josa selection
 
 2026-12-10	Dohyun Kim <nomosnomos at gmail com> Soojin Nam <jsunam at gmail com>
 
