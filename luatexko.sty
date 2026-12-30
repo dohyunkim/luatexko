@@ -18,8 +18,26 @@
   \RequirePackage{fontspec}[2020/02/03]
   \let\luatexkoselectfont\selectfont
 \else
+  \ifnum\outputmode=0
+    \input ltluatex
+    \input atbegshi.sty
+    \directlua{
+      if luatexbase.callbacktypes.pre_shipout_filter then return end
+      luatexbase.create_callback('pre_shipout_filter', 'list')
+      luatexbase.new_luacommand('luatexkopreshipoutfilter', function()
+        local obox = tex.getbox'AtBeginShipoutBox'
+        local nbox = luatexbase.call_callback('pre_shipout_filter', obox)
+        if not nbox then
+          tex.sprint(token.create'AtBeginShipoutDiscard')
+        elseif obox == nbox then
+        else
+          tex.setbox('AtBeginShipoutBox', nbox)
+        end
+      end)
+      tex.sprint(token.create'AtBeginShipout', token.new(0,1), token.create'luatexkopreshipoutfilter', token.new(0,2))
+    }
+  \fi
   \input luaotfload.sty
-  \input atbegshi.sty
   \chardef\luatexkoatcatcode=\catcode`\@
   \catcode`\@=11
 \fi

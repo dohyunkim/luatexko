@@ -2410,7 +2410,6 @@ do
     local charraise
     if hb_or_dvi then
       charraise = font_opt_dim(fontdata, "charraise") or 0
-      fontdata.luatexko_charraise = charraise -- for luamplib
     end
 
     for i,v in pairs(fontdata.characters) do
