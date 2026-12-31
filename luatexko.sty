@@ -143,18 +143,16 @@
   \catcode\count@ 12
   \ifnum\count@<"D7A3 \advance\count@\@ne \repeat
 \newcount\josaignoreparens
-\let\luatexkojosazwang\z@
-\protected\def\rieul{\glet\luatexkojosazwang\@ne}
-\protected\def\jung {\glet\luatexkojosazwang\tw@}
-\protected\def\jong {\glet\luatexkojosazwang\thr@@}
+\protected\def\rieul{\ifhmode\directlua{ luatexko.markjosa(1) }\fi}
+\protected\def\jung {\ifhmode\directlua{ luatexko.markjosa(2) }\fi}
+\protected\def\jong {\ifhmode\directlua{ luatexko.markjosa(3) }\fi}
 \def\luatexkojosaactivate{%
   \ifx\luatexkojosaactive\relax
   \else
     \directlua{ luatexko.activate("autojosa") }%
     \glet\luatexkojosaactive\relax
   \fi
-  \luatexkoautojosaattr\numexpr\josaignoreparens+10*\luatexkojosazwang\relax
-  \glet\luatexkojosazwang\z@ }
+  \luatexkoautojosaattr\josaignoreparens }
 \protected\def\은{\begingroup\luatexkojosaactivate 은\endgroup}
 \let\는\은
 \protected\def\을{\begingroup\luatexkojosaactivate 을\endgroup}
