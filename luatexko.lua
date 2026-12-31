@@ -83,6 +83,7 @@ local hangulbyhangulattr = luatexbase.attributes.luatexkohangulbyhangulattr
 local hanjabyhanjaattr   = luatexbase.attributes.luatexkohanjabyhanjaattr
 local inhibitglueattr  = luatexbase.new_attribute"luatexko_inhibitglue_attr"
 local unicodeattr      = luatexbase.new_attribute"luatexko_unicode_attr"
+local josamarkattr     = luatexbase.new_attribute"luatexko_josa_mark_attr"
 local charhead         = luatexbase.new_attribute"luatexko_char_head_attr"
 local chartail         = luatexbase.new_attribute"luatexko_char_tail_attr"
 local verticalattr  -- set later at otfregister
@@ -1522,9 +1523,21 @@ do
     end
   end })
 
+  -- \rieul, \jung, \jong: mark the last node of the current list
+  function luatexko.markjosa (josacode)
+    local nest = tex.nest.top
+    if nest.tail ~= nest.head then
+      set_attribute(nest.tail, josamarkattr, josacode)
+    end
+  end
+
   local function prevjosacode (n, parenlevel, ignore_parens)
     local josacode
     while n do
+      if parenlevel <= 0 then
+        josacode = has_attribute(n, josamarkattr)
+        if josacode then break end
+      end
       local id = n.id
       if id == glyphid then
         local c = has_attribute(n, unicodeattr) or n.char -- beware hlist/vlist
@@ -1555,10 +1568,6 @@ do
       if id == glyphid then
         local josaattr = has_attribute(curr, autojosaattr)
         if josaattr then
-          local josazwang = false
-          if josaattr > 9 then
-            josazwang, josaattr = josaattr//10, josaattr%10
-          end
           local cc = curr.char
           if cc == 0xC774 then
             local n = getnext(curr)
@@ -1569,7 +1578,7 @@ do
           end
           local t = josa_table[cc]
           if t then
-            cc = t[josazwang or prevjosacode(getprev(curr), 0, josaattr > 0) or 3]
+            cc = t[prevjosacode(getprev(curr), 0, josaattr > 0) or 3]
             if cc then
               curr.char = cc
             else
